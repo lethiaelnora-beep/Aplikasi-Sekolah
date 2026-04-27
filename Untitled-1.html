@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>InfoSekolah</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b1120;
+    --surface: #141d2e;
+    --surface2: #1a2540;
+    --border: #1f2f4a;
+    --text: #e8edf5;
+    --text2: #7a8aaa;
+    --text3: #4a5878;
+    --accent: #4f8ef7;
+    --accent2: #6c63ff;
+    --green: #34d399;
+    --yellow: #fbbf24;
+    --red: #f87171;
+    --purple: #a78bfa;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    background: var(--bg);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: var(--text);
+    height: 100%;
+    overflow: hidden;
+  }
+  #app {
+    max-width: 480px;
+    margin: 0 auto;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--surface);
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .header-icon {
+    width: 42px; height: 42px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 4px 16px rgba(79,142,247,0.35);
+    flex-shrink: 0;
+  }
+  .header-title { font-weight: 900; font-size: 19px; letter-spacing: -0.5px; }
+  .header-sub { font-size: 11px; color: var(--text3); font-weight: 600; margin-top: 1px; }
+
+  /* TABS */
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .tab {
+    padding: 12px 6px 10px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: border-color 0.2s, color 0.2s;
+    user-select: none;
+  }
+  .tab.active { border-bottom-color: var(--accent); }
+  .tab-icon { font-size: 17px; }
+  .tab-label {
+    font-size: 9.5px; font-weight: 800; letter-spacing: 0.5px;
+    color: var(--text3); text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .tab.active .tab-label { color: var(--accent); }
+
+  /* CONTENT */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px 16px 24px;
+  }
+  .content::-webkit-scrollbar { width: 3px; }
+  .content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* SCREEN */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* SECTION HEADER */
+  .section-hd {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 14px;
+  }
+  .section-hd span:first-child { font-size: 11px; font-weight: 800; color: var(--text2); letter-spacing: 0.5px; }
+  .section-hd span:last-child { font-size: 11px; font-weight: 700; color: var(--accent); }
+
+  /* ANNOUNCEMENT CARD */
+  .ann-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .ann-card::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 4px;
+  }
+  .ann-card:active { transform: scale(0.98); background: var(--surface2); }
+  .ann-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .ann-title { font-weight: 800; font-size: 14px; margin-bottom: 5px; line-height: 1.4; }
+  .ann-date { font-size: 11px; color: var(--text3); font-weight: 600; margin-bottom: 6px; }
+  .ann-preview {
+    font-size: 12px; color: var(--text2); line-height: 1.65;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+
+  /* CHIP */
+  .chip {
+    display: inline-block; padding: 3px 10px;
+    border-radius: 99px; font-size: 10.5px; font-weight: 800;
+  }
+
+  /* STATS GRID */
+  .stats-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 13px 10px; text-align: center;
+  }
+  .stat-icon { font-size: 18px; margin-bottom: 4px; }
+  .stat-val { font-weight: 900; font-size: 24px; line-height: 1; }
+  .stat-lbl { font-size: 9.5px; font-weight: 800; color: var(--text3); margin-top: 4px; letter-spacing: 0.4px; text-transform: uppercase; }
+
+  /* VIOLATION ROW */
+  .vio-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 13px 14px; margin-bottom: 9px;
+    transition: background 0.15s;
+  }
+  .vio-card:active { background: var(--surface2); }
+  .vio-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .vio-name { font-weight: 800; font-size: 13.5px; }
+  .vio-meta { font-size: 11px; color: var(--text3); font-weight: 600; margin-top: 2px; }
+  .vio-poin {
+    background: rgba(248,113,113,0.15); color: var(--red);
+    border-radius: 9px; padding: 3px 11px; font-weight: 900; font-size: 15px;
+    white-space: nowrap;
+  }
+  .vio-status { font-size: 10px; font-weight: 800; text-align: right; margin-top: 3px; }
+  .vio-detail {
+    margin-top: 9px; font-size: 12px; color: var(--text2);
+    background: var(--bg); border-radius: 9px; padding: 7px 11px;
+    line-height: 1.55;
+  }
+
+  /* FORM */
+  .form-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 18px 16px; margin-bottom: 16px;
+  }
+  .form-title { font-weight: 900; font-size: 15px; margin-bottom: 3px; }
+  .form-sub { font-size: 12px; color: var(--text3); margin-bottom: 16px; line-height: 1.5; }
+  .form-label {
+    display: block; font-size: 10.5px; font-weight: 800;
+    color: var(--text3); letter-spacing: 0.5px; margin-bottom: 7px;
+    text-transform: uppercase;
+  }
+  .form-group { margin-bottom: 14px; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; background: var(--bg); border: 1.5px solid var(--border);
+    border-radius: 11px; padding: 11px 13px; color: var(--text);
+    font-size: 13px; font-family: 'Plus Jakarta Sans', sans-serif;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none; appearance: none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--accent); outline: none;
+    box-shadow: 0 0 0 3px rgba(79,142,247,0.12);
+  }
+  .form-textarea { resize: none; line-height: 1.65; }
+  .form-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a8aaa' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 13px center; padding-right: 36px; }
+  .form-input::placeholder, .form-textarea::placeholder { color: var(--text3); }
+
+  /* TOGGLE */
+  .toggle-row { display: flex; align-items: center; gap: 11px; margin-bottom: 16px; cursor: pointer; user-select: none; }
+  .toggle-track {
+    width: 44px; height: 24px; border-radius: 99px;
+    background: var(--border); position: relative;
+    transition: background 0.2s; flex-shrink: 0;
+  }
+  .toggle-track.on { background: var(--accent); }
+  .toggle-thumb {
+    width: 18px; height: 18px; border-radius: 50%; background: #fff;
+    position: absolute; top: 3px; left: 3px;
+    transition: left 0.2s; box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  }
+  .toggle-track.on .toggle-thumb { left: 23px; }
+  .toggle-label { font-size: 12px; font-weight: 700; color: var(--text2); }
+
+  /* SEND BUTTON */
+  .send-btn {
+    width: 100%; background: var(--accent); color: #fff;
+    border: none; border-radius: 12px; padding: 14px;
+    font-weight: 900; font-size: 14px; cursor: pointer;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    box-shadow: 0 4px 16px rgba(79,142,247,0.35);
+    transition: opacity 0.15s, transform 0.1s;
+    letter-spacing: 0.2px;
+  }
+  .send-btn:active { opacity: 0.85; transform: scale(0.98); }
+
+  /* TOAST */
+  .toast {
+    display: none;
+    background: rgba(52,211,153,0.15); border: 1px solid var(--green);
+    border-radius: 12px; padding: 11px 16px; margin-bottom: 14px;
+    color: var(--green); font-weight: 700; font-size: 13px; text-align: center;
+    animation: toastIn 0.3s ease;
+  }
+  .toast.show { display: block; }
+  @keyframes toastIn { from { opacity:0; transform: translateY(-12px); } to { opacity:1; transform: translateY(0); } }
+
+  /* REPORT LIST */
+  .rpt-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 14px; margin-bottom: 9px;
+  }
+  .rpt-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .rpt-body { font-size: 12px; color: var(--text2); line-height: 1.65; margin-bottom: 6px; }
+  .rpt-foot { font-size: 11px; color: var(--text3); font-weight: 600; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.8); z-index: 200;
+    align-items: center; justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.15s ease;
+  }
+  .modal-overlay.show { display: flex; }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+  .modal-box {
+    background: var(--surface); border-radius: 20px;
+    padding: 22px 20px; max-width: 440px; width: 100%;
+    border: 1px solid var(--border);
+    animation: slideUp 0.2s ease;
+    max-height: 80vh; overflow-y: auto;
+  }
+  @keyframes slideUp { from { opacity:0; transform: translateY(28px); } to { opacity:1; transform: translateY(0); } }
+  .modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+  .modal-title { font-weight: 900; font-size: 17px; line-height: 1.4; flex: 1; padding-right: 12px; }
+  .modal-close {
+    background: var(--surface2); border: none; border-radius: 8px;
+    color: var(--text2); cursor: pointer; padding: 5px 11px;
+    font-size: 14px; font-weight: 700; flex-shrink: 0;
+  }
+  .modal-date { font-size: 12px; color: var(--text3); font-weight: 600; margin-bottom: 14px; }
+  .modal-body {
+    color: #c8d4e8; font-size: 14px; line-height: 1.85;
+    background: var(--bg); border-radius: 12px; padding: 14px 16px;
+  }
+
+  /* EMPTY */
+  .empty { text-align: center; padding: 48px 20px; color: var(--text3); }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-text { font-size: 13px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <div class="header-icon">🏫</div>
+      <div>
+        <div class="header-title">InfoSekolah</div>
+        <div class="header-sub">Portal Informasi Resmi</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('pengumuman')">
+      <span class="tab-icon">📢</span>
+      <span class="tab-label">Pengumuman</span>
+    </div>
+    <div class="tab" onclick="switchTab('pelanggaran')">
+      <span class="tab-icon">⚠️</span>
+      <span class="tab-label">Pelanggaran</span>
+    </div>
+    <div class="tab" onclick="switchTab('laporan')">
+      <span class="tab-icon">📬</span>
+      <span class="tab-label">Laporan</span>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content" id="content">
+
+    <!-- SCREEN: PENGUMUMAN -->
+    <div class="screen active" id="screen-pengumuman">
+      <div class="section-hd">
+        <span id="ann-count">0 PENGUMUMAN</span>
+        <span>Terbaru</span>
+      </div>
+      <div id="ann-list"></div>
+    </div>
+
+    <!-- SCREEN: PELANGGARAN -->
+    <div class="screen" id="screen-pelanggaran">
+      <div class="stats-grid" id="vio-stats"></div>
+      <div class="section-hd">
+        <span>REKAP TERBARU</span>
+      </div>
+      <div id="vio-list"></div>
+    </div>
+
+    <!-- SCREEN: LAPORAN -->
+    <div class="screen" id="screen-laporan">
+      <div class="toast" id="toast">✅ Laporan berhasil dikirim!</div>
+      <div class="form-card">
+        <div class="form-title">📬 Kirim Laporan</div>
+        <div class="form-sub">Laporkan masalah, saran, atau pengaduan secara aman dan terpercaya</div>
+
+        <div class="toggle-row" onclick="toggleAnonim()">
+          <div class="toggle-track" id="toggle-track">
+            <div class="toggle-thumb"></div>
+          </div>
+          <span class="toggle-label" id="toggle-label">Kirim Anonim</span>
+        </div>
+
+        <div class="form-group" id="nama-group">
+          <label class="form-label">Nama Lengkap</label>
+          <input type="text" class="form-input" id="input-nama" placeholder="Masukkan nama kamu">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Kategori Laporan</label>
+          <select class="form-select" id="input-kategori">
+            <option>Fasilitas</option>
+            <option>Perundungan (Bullying)</option>
+            <option>Keamanan</option>
+            <option>Guru / Staf</option>
+            <option>Kebersihan</option>
+            <option>Lainnya</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Isi Laporan</label>
+          <textarea class="form-textarea" id="input-isi" rows="4" placeholder="Ceritakan detail masalah atau saran kamu di sini..."></textarea>
+        </div>
+
+        <button class="send-btn" onclick="kirimLaporan()">Kirim Laporan →</button>
+      </div>
+
+      <div id="rpt-section" style="display:none">
+        <div class="section-hd">
+          <span id="rpt-count">0 LAPORAN TERKIRIM</span>
+        </div>
+        <div id="rpt-list"></div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /app -->
+
+<!-- MODAL PENGUMUMAN -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title"></div>
+      <button class="modal-close" onclick="closeModalBtn()">✕</button>
+    </div>
+    <div id="modal-chips" style="margin-bottom:12px"></div>
+    <div class="modal-date" id="modal-date"></div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────
+const announcements = [
+  {
+    id: 1,
+    title: "Jadwal Upacara Bendera",
+    category: "Kegiatan",
+    date: "27 Apr 2026",
+    content: "Upacara bendera akan dilaksanakan pada hari Senin, 4 Mei 2026 pukul 07.00 WIB di lapangan utama. Seluruh warga sekolah diwajibkan hadir dengan memakai pakaian seragam lengkap dan atribut yang sesuai. Ketidakhadiran tanpa keterangan akan dicatat.",
+    priority: "high"
+  },
+  {
+    id: 2,
+    title: "Libur Hari Buruh Nasional",
+    category: "Libur",
+    date: "25 Apr 2026",
+    content: "Diberitahukan kepada seluruh warga sekolah bahwa tanggal 1 Mei 2026 adalah hari libur nasional Hari Buruh Internasional. Kegiatan belajar mengajar diliburkan pada hari tersebut. Aktifitas sekolah kembali normal pada tanggal 2 Mei 2026.",
+    priority: "medium"
+  },
+  {
+    id: 3,
+    title: "Ujian Tengah Semester Genap",
+    category: "Akademik",
+    date: "20 Apr 2026",
+    content: "Ujian Tengah Semester (UTS) Genap Tahun Ajaran 2025/2026 akan dilaksanakan mulai tanggal 12 hingga 16 Mei 2026. Siswa diwajibkan membawa kartu ujian yang telah divalidasi. Jadwal mata pelajaran lengkap dapat dilihat di papan pengumuman dan website sekolah.",
+    priority: "high"
+  },
+  {
+    id: 4,
+    title: "Batas Pembayaran SPP Mei",
+    category: "Administrasi",
+    date: "18 Apr 2026",
+    content: "Batas akhir pembayaran SPP bulan Mei 2026 adalah tanggal 10 Mei 2026. Pembayaran dapat dilakukan di loket Tata Usaha setiap hari kerja pukul 08.00–13.00 WIB. Siswa yang belum melunasi setelah batas waktu akan mendapat surat pemberitahuan.",
+    priority: "low"
+  },
+  {
+    id: 5,
+    title: "Ekstrakurikuler Penerimaan Anggota Baru",
+    category: "Kegiatan",
+    date: "15 Apr 2026",
+    content: "Pendaftaran anggota baru untuk seluruh unit ekstrakurikuler dibuka mulai 28 April – 9 Mei 2026. Formulir pendaftaran tersedia di ruang OSIS dan dapat diunduh melalui website sekolah. Setiap siswa maksimal mendaftar dua unit ekstrakurikuler.",
+    priority: "medium"
+  }
+];
+
+const violations = [
+  { id:1, name:"Ahmad Fauzi", kelas:"XI IPA 2", pelanggaran:"Terlambat masuk sekolah", poin:5, tanggal:"26 Apr 2026", status:"Tercatat" },
+  { id:2, name:"Siti Rahma", kelas:"X IPS 1", pelanggaran:"Tidak memakai seragam lengkap", poin:10, tanggal:"25 Apr 2026", status:"Ditindak" },
+  { id:3, name:"Budi Santoso", kelas:"XII IPA 1", pelanggaran:"Membolos jam pelajaran", poin:20, tanggal:"24 Apr 2026", status:"Ditindak" },
+  { id:4, name:"Dewi Lestari", kelas:"X IPA 3", pelanggaran:"Terlambat masuk sekolah", poin:5, tanggal:"24 Apr 2026", status:"Tercatat" },
+  { id:5, name:"Rizky Pratama", kelas:"XI IPS 2", pelanggaran:"Membawa HP saat jam pelajaran", poin:15, tanggal:"23 Apr 2026", status:"Ditindak" },
+  { id:6, name:"Nadia Putri", kelas:"XII IPS 1", pelanggaran:"Tidak mengerjakan tugas", poin:8, tanggal:"22 Apr 2026", status:"Tercatat" }
+];
+
+let reportList = [];
+let isAnonim = false;
+
+// ─── CONFIG ─────────────────────────────────────────────
+const catColor = {
+  "Kegiatan":     { bg:"rgba(52,211,153,0.15)", fg:"#34d399" },
+  "Libur":        { bg:"rgba(251,191,36,0.15)",  fg:"#fbbf24" },
+  "Akademik":     { bg:"rgba(79,142,247,0.15)",  fg:"#4f8ef7" },
+  "Administrasi": { bg:"rgba(167,139,250,0.15)", fg:"#a78bfa" }
+};
+const catBorder = {
+  "Kegiatan":"#34d399","Libur":"#fbbf24","Akademik":"#4f8ef7","Administrasi":"#a78bfa"
+};
+const priColor = { high:"#f87171", medium:"#fbbf24", low:"#64748b" };
+const priLabel = { high:"Penting", medium:"Sedang", low:"Biasa" };
+
+// ─── RENDER ANNOUNCEMENTS ────────────────────────────────
+function renderAnnouncements() {
+  const list = document.getElementById('ann-list');
+  document.getElementById('ann-count').textContent = announcements.length + ' PENGUMUMAN TERBARU';
+  list.innerHTML = announcements.map(a => {
+    const cc = catColor[a.category] || { bg:"rgba(79,142,247,0.15)", fg:"#4f8ef7" };
+    const pc = priColor[a.priority] || '#64748b';
+    const pb = pc + '25';
+    const bc = catBorder[a.category] || '#4f8ef7';
+    return `
+    <div class="ann-card" onclick="openModal(${a.id})" style="border-left-color:${bc}">
+      <div class="ann-card-top">
+        <span class="chip" style="background:${cc.bg};color:${cc.fg}">${a.category}</span>
+        <span class="chip" style="background:${pb};color:${pc}">${priLabel[a.priority]}</span>
+      </div>
+      <div class="ann-title">${a.title}</div>
+      <div class="ann-date">📅 ${a.date}</div>
+      <div class="ann-preview">${a.content}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── RENDER VIOLATIONS ───────────────────────────────────
+function renderViolations() {
+  const total = violations.length;
+  const ditindak = violations.filter(v => v.status === 'Ditindak').length;
+  const poin = violations.reduce((s,v) => s + v.poin, 0);
+
+  document.getElementById('vio-stats').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-icon">📋</div>
+      <div class="stat-val" style="color:#f87171">${total}</div>
+      <div class="stat-lbl">Total Kasus</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">⚡</div>
+      <div class="stat-val" style="color:#fbbf24">${ditindak}</div>
+      <div class="stat-lbl">Ditindak</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🔢</div>
+      <div class="stat-val" style="color:#a78bfa">${poin}</div>
+      <div class="stat-lbl">Total Poin</div>
+    </div>`;
+
+  document.getElementById('vio-list').innerHTML = violations.map(v => {
+    const sc = v.status === 'Ditindak' ? '#fbbf24' : '#34d399';
+    return `
+    <div class="vio-card">
+      <div class="vio-top">
+        <div>
+          <div class="vio-name">${v.name}</div>
+          <div class="vio-meta">${v.kelas} · ${v.tanggal}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="vio-poin">−${v.poin}</div>
+          <div class="vio-status" style="color:${sc}">${v.status}</div>
+        </div>
+      </div>
+      <div class="vio-detail">${v.pelanggaran}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── TABS ────────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const tabs = ['pengumuman','pelanggaran','laporan'];
+  document.querySelectorAll('.tab')[tabs.indexOf(name)].classList.add('active');
+  document.getElementById('screen-' + name).classList.add('active');
+  document.getElementById('content').scrollTop = 0;
+}
+
+// ─── MODAL ───────────────────────────────────────────────
+function openModal(id) {
+  const a = announcements.find(x => x.id === id);
+  if (!a) return;
+  const cc = catColor[a.category] || { bg:"rgba(79,142,247,0.15)", fg:"#4f8ef7" };
+  const pc = priColor[a.priority] || '#64748b';
+  document.getElementById('modal-title').textContent = a.title;
+  document.getElementById('modal-date').textContent = '📅 ' + a.date;
+  document.getElementById('modal-body').textContent = a.content;
+  document.getElementById('modal-chips').innerHTML =
+    `<span class="chip" style="background:${cc.bg};color:${cc.fg};margin-right:6px">${a.category}</span>
+     <span class="chip" style="background:${pc}25;color:${pc}">${priLabel[a.priority]}</span>`;
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal(e) {
+  if (e.target === document.getElementById('modal')) document.getElementById('modal').classList.remove('show');
+}
+function closeModalBtn() { document.getElementById('modal').classList.remove('show'); }
+
+// ─── TOGGLE ANONIM ───────────────────────────────────────
+function toggleAnonim() {
+  isAnonim = !isAnonim;
+  const track = document.getElementById('toggle-track');
+  const label = document.getElementById('toggle-label');
+  const namaGroup = document.getElementById('nama-group');
+  track.classList.toggle('on', isAnonim);
+  label.textContent = isAnonim ? '🔒 Mode Anonim Aktif' : 'Kirim Anonim';
+  namaGroup.style.display = isAnonim ? 'none' : 'block';
+}
+
+// ─── KIRIM LAPORAN ───────────────────────────────────────
+function kirimLaporan() {
+  const isi = document.getElementById('input-isi').value.trim();
+  if (!isi) {
+    document.getElementById('input-isi').focus();
+    return;
+  }
+  const nama = isAnonim ? '' : document.getElementById('input-nama').value.trim();
+  const kategori = document.getElementById('input-kategori').value;
+  const now = new Date();
+  const tgl = now.toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' });
+
+  reportList.unshift({ id: Date.now(), nama, kategori, isi, anonim: isAnonim, tanggal: tgl });
+  renderReports();
+
+  document.getElementById('input-nama').value = '';
+  document.getElementById('input-isi').value = '';
+
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+  document.getElementById('content').scrollTop = 0;
+}
+
+function renderReports() {
+  const sec = document.getElementById('rpt-section');
+  const list = document.getElementById('rpt-list');
+  const cnt = document.getElementById('rpt-count');
+  if (reportList.length === 0) { sec.style.display = 'none'; return; }
+  sec.style.display = 'block';
+  cnt.textContent = reportList.length + ' LAPORAN TERKIRIM';
+  list.innerHTML = reportList.map(r => `
+    <div class="rpt-card">
+      <div class="rpt-top">
+        <span class="chip" style="background:rgba(79,142,247,0.15);color:#4f8ef7">${r.kategori}</span>
+        <span style="font-size:11px;font-weight:800;color:#34d399">● Diterima</span>
+      </div>
+      <div class="rpt-body">${r.isi}</div>
+      <div class="rpt-foot">${r.anonim ? '🔒 Anonim' : (r.nama || 'Tanpa Nama')} · ${r.tanggal}</div>
+    </div>`).join('');
+}
+
+// ─── INIT ────────────────────────────────────────────────
+renderAnnouncements();
+renderViolations();
+renderReports();
+</script>
+</body>
+</html>
